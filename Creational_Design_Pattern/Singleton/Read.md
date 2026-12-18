@@ -100,3 +100,8 @@ Prefer **dependency injection** when possible. A dependency injection container 
 
 ## Note : 
    Works in a single threaded applicaiton not in a multi threaded application
+
+## As per the exmaple below is the class diagram
+![Class Diagram of the Example Implemented w.r.t to the single thread](class_diagram_singethread.svg)
+
+![Class Diagram of the Example Implemented w.r.t to the multi thread](class_diagram_multithread.svg)
