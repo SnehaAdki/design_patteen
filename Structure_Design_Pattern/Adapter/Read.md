@@ -1,84 +1,82 @@
-# Prototype Design Pattern
+# Adapter Design Pattern
 
-The **Prototype** is a creational design pattern used when an application needs to create new objects by copying existing objects instead of constructing them from scratch.
+The **Adapter** is a structural design pattern that allows objects with incompatible interfaces to work together. It acts as a bridge between the interface expected by the client and the interface provided by an existing class.
 
-This pattern is especially useful when the object is complex, expensive to create, or requires significant configuration.
+## Intent
 
-## Purpose
-
-The Prototype pattern allows you to:
-
-- Create a new object by copying an existing object.
-- Avoid repeating complex initialization logic.
-- Copy an object without depending on its concrete class.
-- Keep the copying logic inside the object being copied.
-- Work with objects through a common interface.
+- Convert the interface of an existing class into the interface expected by the client.
+- Reuse an existing class without modifying its source code.
+- Isolate compatibility logic from the client code.
 
 ## Problem
 
-Creating a complex object from scratch can be difficult because:
+A client may need to use a class whose interface does not match the interface the client expects. This commonly occurs when:
 
-- The object may require many initialization steps.
-- Some fields or internal details may not be directly accessible.
-- The client may know only the object's interface, not its concrete class.
-- Copying fields individually creates tight coupling to the object's internal structure.
-- Changes to the original class may require changes to the copying code.
+- Integrating a third-party library.
+- Working with legacy code.
+- Reusing a class from another system.
+- Connecting components designed by different teams.
+
+Directly modifying the existing class may be unsafe, impossible, or undesirable because other parts of the application already depend on it.
 
 ## Solution
 
-The Prototype pattern moves the copying responsibility into the object itself.
+The Adapter wraps the incompatible object and translates the client's requests into a format that the existing object understands. The client communicates through the expected interface and remains independent of the adaptee's implementation details.
 
-The client requests a copy through a common interface without needing to know:
+The Adapter can translate:
 
-- The concrete class of the object.
-- How the object is initialized.
-- Which fields must be copied.
-- How the internal state is duplicated.
+- Method names and parameters.
+- Data structures.
+- Data formats.
+- Return values.
+- Error-handling behavior.
 
-## Key Characteristics
+## Components
 
-- An existing object acts as a prototype.
-- The prototype provides a method for creating its copy.
-- The client depends on an interface rather than a concrete class.
-- Object creation is replaced with object duplication.
-- The pattern reduces coupling between the client and the object's internal structure.
+### 1. Target Interface
 
-## Typical Flow
+Defines the interface that the client expects to use.
 
-1. The client receives or creates a prototype object.
-2. The client requests a copy through the prototype interface.
-3. The prototype creates and returns a new object.
-4. The client uses the copied object independently of the original.
+### 2. Client
 
-## Common Use Cases
+Uses the Target Interface and remains unaware of the incompatible class.
 
-The Prototype pattern can be useful for:
+### 3. Adapter
 
-- Creating complex objects with repeated configurations.
-- Generating preconfigured test objects.
-- Creating sample objects for testing.
-- Supporting pre-production environments.
-- Duplicating objects when construction is expensive.
-- Creating variations of an existing object.
+Implements the Target Interface and translates client requests for the Adaptee.
+
+### 4. Adaptee
+
+The existing class or third-party component with the incompatible interface.
+
+## Example
+
+Suppose an application expects a `PaymentProcessor` interface, but a third-party payment service exposes different method names and data formats. A `PaymentAdapter` can translate the application's requests into the format required by the third-party service without changing either the client or the third-party code.
 
 ## Benefits
 
-- Avoids complex object construction.
-- Reduces duplication of initialization logic.
-- Hides the concrete class from the client.
-- Reduces coupling to the object's internal structure.
-- Makes it easier to create preconfigured object variations.
-- Keeps copy behavior close to the object being copied.
+- Promotes reuse of existing classes.
+- Enables integration with third-party and legacy systems.
+- Keeps compatibility logic in one place.
+- Reduces coupling between the client and adaptee.
+- Follows the Open/Closed Principle by extending compatibility without modifying existing code.
 
-## Considerations
+## Trade-offs
 
-The copying strategy must be selected carefully:
+- Adds an additional layer of abstraction.
+- Can make the design more complex when overused.
+- Poorly designed adapters may hide important differences between interfaces.
+- Multiple adapters may be required when several incompatible interfaces exist.
 
-- A **shallow copy** duplicates the object but may share references to nested objects.
-- A **deep copy** duplicates the object and its nested objects.
-- The appropriate strategy depends on whether the copied object should share or own its nested state.
+## Types of Adapter
 
+- **Object Adapter:** Uses composition to wrap the adaptee.
+- **Class Adapter:** Uses inheritance to adapt the adaptee, where the programming language supports multiple inheritance.
+
+## When to Use
+
+Use the Adapter pattern when an existing class provides useful functionality but does not expose the interface required by the client, especially when modifying the existing class is not practical or allowed.
 
 
 ## As per the exmaple below is the class diagram
-![Class Diagram of the Example Implemented](Prototype.svg)
+![Adapter Class Diagram](adapter.svg)
