@@ -1,84 +1,111 @@
-# Prototype Design Pattern
+# Facade Design Pattern
 
-The **Prototype** is a creational design pattern used when an application needs to create new objects by copying existing objects instead of constructing them from scratch.
+The **Facade** is a structural design pattern that provides a simple, high-level interface to a complex subsystem.
 
-This pattern is especially useful when the object is complex, expensive to create, or requires significant configuration.
+It hides unnecessary implementation details and gives the client a convenient way to perform common operations without directly coordinating multiple subsystem classes.
 
-## Purpose
+## Intent
 
-The Prototype pattern allows you to:
-
-- Create a new object by copying an existing object.
-- Avoid repeating complex initialization logic.
-- Copy an object without depending on its concrete class.
-- Keep the copying logic inside the object being copied.
-- Work with objects through a common interface.
+- Provide a simple interface to complex functionality.
+- Reduce the client's dependency on subsystem classes.
+- Encapsulate common workflows in one place.
+- Simplify client code without removing the underlying subsystem.
+- Improve readability and maintainability.
 
 ## Problem
 
-Creating a complex object from scratch can be difficult because:
+A subsystem may contain several classes with detailed APIs and ordering requirements. If the client interacts with these classes directly, it must understand:
 
-- The object may require many initialization steps.
-- Some fields or internal details may not be directly accessible.
-- The client may know only the object's interface, not its concrete class.
-- Copying fields individually creates tight coupling to the object's internal structure.
-- Changes to the original class may require changes to the copying code.
+- Which objects to create.
+- Which methods to call.
+- The order in which operations must be performed.
+- How data should be transferred between subsystem objects.
+- How resources, caching, or persistence should be managed.
+
+This creates tight coupling between the client and the subsystem implementation.
 
 ## Solution
 
-The Prototype pattern moves the copying responsibility into the object itself.
+The Facade introduces a dedicated class that coordinates the subsystem classes and exposes only the operations required by the client.
 
-The client requests a copy through a common interface without needing to know:
+The client interacts with the Facade instead of directly accessing the subsystem. The Facade delegates work to the appropriate subsystem objects and can coordinate multiple operations into one meaningful workflow.
 
-- The concrete class of the object.
-- How the object is initialized.
-- Which fields must be copied.
-- How the internal state is duplicated.
+## Components
 
-## Key Characteristics
+### 1. Facade
 
-- An existing object acts as a prototype.
-- The prototype provides a method for creating its copy.
-- The client depends on an interface rather than a concrete class.
-- Object creation is replaced with object duplication.
-- The pattern reduces coupling between the client and the object's internal structure.
+Provides the simplified, high-level interface used by the client. It coordinates calls to one or more subsystem classes.
 
-## Typical Flow
+### 2. Subsystem Classes
 
-1. The client receives or creates a prototype object.
-2. The client requests a copy through the prototype interface.
-3. The prototype creates and returns a new object.
-4. The client uses the copied object independently of the original.
+Provide the detailed functionality required by the application. They do not need to know about the Facade.
 
-## Common Use Cases
+### 3. Client
 
-The Prototype pattern can be useful for:
+Uses the Facade for common operations and remains decoupled from subsystem implementation details.
 
-- Creating complex objects with repeated configurations.
-- Generating preconfigured test objects.
-- Creating sample objects for testing.
-- Supporting pre-production environments.
-- Duplicating objects when construction is expensive.
-- Creating variations of an existing object.
+## Example: User Repository
+
+In the example implementation:
+
+- `UserRepository` is the Facade.
+- `ComplexSystemStorage` is the subsystem class.
+- `User` is the data model.
+- The client calls `save()` and `find_first()` on `UserRepository`.
+
+The client does not need to know how the storage cache is updated, which key is used, or when the data is committed.
+
+```text
+Client
+  |
+  v
+UserRepository (Facade)
+  |
+  v
+ComplexSystemStorage (Subsystem)
+```
 
 ## Benefits
 
-- Avoids complex object construction.
-- Reduces duplication of initialization logic.
-- Hides the concrete class from the client.
-- Reduces coupling to the object's internal structure.
-- Makes it easier to create preconfigured object variations.
-- Keeps copy behavior close to the object being copied.
+- Simplifies the client interface.
+- Reduces coupling between clients and subsystem classes.
+- Encapsulates complex workflows.
+- Centralizes coordination logic.
+- Makes common operations easier to discover and use.
+- Allows the subsystem implementation to change with less impact on clients.
+- Can provide a clear entry point into a larger module or service.
 
-## Considerations
+## Trade-offs
 
-The copying strategy must be selected carefully:
+- The Facade can become too large if it contains excessive business logic.
+- Some advanced subsystem functionality may still require direct access.
+- Adding a Facade introduces another layer of abstraction.
+- A poorly designed Facade may become a God object with too many responsibilities.
 
-- A **shallow copy** duplicates the object but may share references to nested objects.
-- A **deep copy** duplicates the object and its nested objects.
-- The appropriate strategy depends on whether the copied object should share or own its nested state.
+## Facade and Subsystem Access
 
+A Facade does not necessarily prevent clients from accessing subsystem classes directly. It provides a convenient interface for common workflows while allowing advanced clients to use the subsystem when they need specialized behavior.
+
+## When to Use
+
+Use the Facade pattern when:
+
+- A subsystem is complex or difficult to use directly.
+- Clients repeatedly perform the same sequence of operations.
+- You want to reduce coupling to implementation details.
+- A module needs a clear public entry point.
+- You want to provide a stable API over a changing subsystem.
+- A third-party library needs a simpler application-specific interface.
+
+## Facade vs Adapter
+
+- **Facade:** Simplifies access to a subsystem that may already have a compatible interface.
+- **Adapter:** Converts an incompatible interface into the interface expected by the client.
+
+## Summary
+
+The Facade pattern provides a simple interface over complex functionality. It coordinates subsystem operations, hides unnecessary details, and allows clients to focus on their business tasks instead of implementation-specific work.
 
 
 ## As per the exmaple below is the class diagram
-![Class Diagram of the Example Implemented](Prototype.svg)
+![Class Diagram of the Example Implemented with Facde](facade.svg)
