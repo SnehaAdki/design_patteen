@@ -1,84 +1,112 @@
-# Prototype Design Pattern
+# Composite Design Pattern
 
-The **Prototype** is a creational design pattern used when an application needs to create new objects by copying existing objects instead of constructing them from scratch.
+The **Composite** is a structural design pattern that lets clients treat individual objects and groups of objects uniformly.
 
-This pattern is especially useful when the object is complex, expensive to create, or requires significant configuration.
+It organizes objects into a tree structure so that both a single object and a collection of objects can be handled through the same interface.
 
-## Purpose
+## Intent
 
-The Prototype pattern allows you to:
-
-- Create a new object by copying an existing object.
-- Avoid repeating complex initialization logic.
-- Copy an object without depending on its concrete class.
-- Keep the copying logic inside the object being copied.
-- Work with objects through a common interface.
+- Represent part-whole hierarchies as tree structures.
+- Treat individual objects and groups of objects uniformly.
+- Allow operations to be applied recursively to nested objects.
+- Simplify client code by hiding the difference between leaves and composites.
 
 ## Problem
 
-Creating a complex object from scratch can be difficult because:
+Some domains naturally contain hierarchical relationships. For example:
 
-- The object may require many initialization steps.
-- Some fields or internal details may not be directly accessible.
-- The client may know only the object's interface, not its concrete class.
-- Copying fields individually creates tight coupling to the object's internal structure.
-- Changes to the original class may require changes to the copying code.
+- A computer contains individual components and groups of components.
+- A file system contains files and directories.
+- An organization contains employees and departments.
+- A graphical design contains individual shapes and groups of shapes.
+
+Without the Composite pattern, the client must determine whether it is working with an individual object or a collection before performing an operation. This creates conditional logic and makes the code harder to extend.
 
 ## Solution
 
-The Prototype pattern moves the copying responsibility into the object itself.
+The Composite pattern defines a common component abstraction for both individual objects and collections of objects.
 
-The client requests a copy through a common interface without needing to know:
+- A **Leaf** represents an individual object that does not contain children.
+- A **Composite** represents a group that contains other components.
+- The **Client** uses the common component interface without depending on the concrete object type.
 
-- The concrete class of the object.
-- How the object is initialized.
-- Which fields must be copied.
-- How the internal state is duplicated.
+Operations on a composite are usually delegated recursively to its children.
 
-## Key Characteristics
+![Composite example](Composite.png)
 
-- An existing object acts as a prototype.
-- The prototype provides a method for creating its copy.
-- The client depends on an interface rather than a concrete class.
-- Object creation is replaced with object duplication.
-- The pattern reduces coupling between the client and the object's internal structure.
+## Components
 
-## Typical Flow
+### 1. Component
 
-1. The client receives or creates a prototype object.
-2. The client requests a copy through the prototype interface.
-3. The prototype creates and returns a new object.
-4. The client uses the copied object independently of the original.
+Defines the common operations that can be used by both leaves and composites.
 
-## Common Use Cases
+Typical operations include:
 
-The Prototype pattern can be useful for:
+- `get_price()`
+- `calculate_size()`
+- `render()`
+- `display()`
+- `add()` and `remove()` where appropriate
 
-- Creating complex objects with repeated configurations.
-- Generating preconfigured test objects.
-- Creating sample objects for testing.
-- Supporting pre-production environments.
-- Duplicating objects when construction is expensive.
-- Creating variations of an existing object.
+### 2. Leaf
+
+Represents an individual object in the tree. A leaf does not contain child components.
+
+In the equipment example, `Equipment` acts as a leaf.
+
+### 3. Composite
+
+Represents a container that can hold leaves and other composites. It forwards operations to its children and combines their results.
+
+In the equipment example, `Composite` represents groups such as a computer or memory module.
+
+### 4. Client
+
+Uses the common component interface and does not need to know whether it is operating on a leaf or a composite.
+
+![Composite Class Diagram](composite_class_diagram.svg)
+
+## Example: Equipment Hierarchy
+
+A computer can contain individual components such as a processor and hard drive. It can also contain a nested memory group containing ROM and RAM.
+
+```text
+Computer
+├── Processor
+├── Hard Drive
+└── Memory
+    ├── ROM
+    └── RAM
+```
+
+The price of the computer is calculated by recursively adding the prices of all child components.
 
 ## Benefits
 
-- Avoids complex object construction.
-- Reduces duplication of initialization logic.
-- Hides the concrete class from the client.
-- Reduces coupling to the object's internal structure.
-- Makes it easier to create preconfigured object variations.
-- Keeps copy behavior close to the object being copied.
+- Represents hierarchical structures naturally.
+- Allows leaves and composites to be treated uniformly.
+- Reduces conditional logic in client code.
+- Supports recursive operations on nested objects.
+- Makes it easier to add new leaf or composite types.
+- Encapsulates tree traversal and aggregation logic.
 
-## Considerations
+## Trade-offs
 
-The copying strategy must be selected carefully:
+- The common component interface may become too general.
+- It can be difficult to restrict which components may be added to a composite.
+- Debugging deeply nested structures can be more difficult.
+- Simple object relationships may not require the additional abstraction.
 
-- A **shallow copy** duplicates the object but may share references to nested objects.
-- A **deep copy** duplicates the object and its nested objects.
-- The appropriate strategy depends on whether the copied object should share or own its nested state.
+## When to Use
 
+Use the Composite pattern when:
 
+- The domain naturally forms a tree structure.
+- Individual objects and groups should be treated uniformly.
+- Operations must be applied recursively.
+- The client should not depend on the internal structure of the hierarchy.
+- New leaf and composite types may be added over time.
 
-## As per the exmaple below is the class diagram
-![Class Diagram of the Example Implemented](Prototype.svg)
+## Summary
+
+The Composite pattern lets an application work with individual objects and collections through the same interface. It is useful for representing part-whole hierarchies and performing recursive operations over tree structures.
